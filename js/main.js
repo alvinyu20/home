@@ -113,15 +113,15 @@ function connect() {
     tags[i].addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); enter(i); });
   });
 
-  /* Phone cards: whichever card is centred has the camera. Towards the ends of the row the
-     test point slides outwards, so the first and last cards get their turn on wide tablets. */
+  /* Phone cards: whichever card is centred has the camera. At either end of the row it's the
+     first or last card, which can't reach the centre on a wide tablet. */
   let ticking = false, tapped = 0;
   list.addEventListener("scroll", () => {
     if (!phone.matches || ticking || performance.now() - tapped < 800) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const mid = innerWidth * (0.15 + 0.7 * (list.scrollLeft / Math.max(1, list.scrollWidth - list.clientWidth)));
+      const x = list.scrollLeft, end = list.scrollWidth - list.clientWidth, mid = x < 40 ? 0 : x > end - 40 ? innerWidth : innerWidth / 2;
       let best = 0, dist = Infinity;
       sites.forEach((s, i) => { const b = s.li.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < dist) { dist = d; best = i; } });
       if (best !== active) show(best);
