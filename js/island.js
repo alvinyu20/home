@@ -1,7 +1,8 @@
 // The island: ground, roads, trees, light, camera. Landmarks come from landmarks.js.
 import * as T from "../vendor/three.min.js";
 import { Kit, path, random, ribbon, signMat, windowMat } from "./kit.js";
-import { LANDMARKS, LOTS, house, smooth } from "./landmarks.js";
+import { createLaunch } from "./launch.js?v=3";
+import { LANDMARKS, LOTS, house, smooth } from "./landmarks.js?v=3";
 
 const TAU = Math.PI * 2, SEA = -1;
 
@@ -37,6 +38,7 @@ export function createIsland(canvas, sites, { still, time }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true;
+  renderer.localClippingEnabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(24, 1, 5, 300);
@@ -121,6 +123,7 @@ export function createIsland(canvas, sites, { still, time }) {
     glows.push([x, z + (site === "restaurant" ? 2 : site === "airport" ? 1.6 : 0), site === "restaurant" ? 4 : 6.4]);
   }
   scene.add(land.build());
+  const show = createLaunch({ scene, places, sites, still, sea: SEA, ground: (x, z) => (inland(x, z) < 0.93 ? 0 : SEA) });
 
   // The busiest places light up their surroundings after dark.
   const lanterns = [["restaurant", 0.4, 3.4, 4, 60], ["noodles", 0, 4.6, 1.6, 95], ["stadium", 0, 5.4, 0, 120], ["airport", 1.5, 3.4, 1.4, 60]]
@@ -189,20 +192,24 @@ export function createIsland(canvas, sites, { still, time }) {
   }
 
   /* Camera: turns with a drag, moves in on whichever place has focus. */
+  const aim = new T.Vector3();
+  let wide = 1; // 1 while the whole island is in view, 0 once the camera has moved in
   const HOME = new T.Vector3(1.4, 0.6, 1.2);
   const cam = { a: 0.42, e: 0.62, d: 100, x: HOME.x, y: HOME.y, z: HOME.z, ox: 0, oy: 0 };
   const want = { a: 0.42, e: 0.62, focus: -1, dive: false };
   let W = 1, H = 1, room = { left: 0, top: 0, right: 0, bottom: 0 }, spin = 0;
+  // On phones the title fades out up close, which frees the space it was using.
+  const top = () => (W < 721 || (W <= 1000 && H > W) ? 24 + (room.top - 24) * wide : room.top);
   const fit = (wide, tall) => {
-    const k = 2 * Math.tan(camera.fov * Math.PI / 360) / H, w = Math.max(80, W - room.left - room.right), h = Math.max(80, H - room.top - room.bottom);
+    const k = 2 * Math.tan(camera.fov * Math.PI / 360) / H, w = Math.max(80, W - room.left - room.right), h = Math.max(80, H - top() - room.bottom);
     return Math.max(wide / (k * w), tall / (k * h));
   };
   function goalView() {
     const p = places[want.focus], narrow = W < 721 || (W <= 1000 && H > W);
     const all = fit(narrow ? 45 : 49, narrow ? 27 : 35);
     if (!p) return { at: HOME, d: all };
-    const near = fit(p.reach * (narrow ? 1.75 : 2.3), p.reach * (narrow ? 1.35 : 1.8));
-    return { at: p.focus, d: want.dive ? near * 0.3 : Math.min(all, near) };
+    const near = fit(p.reach * (narrow ? 1.28 : 2.3), p.reach * (narrow ? 1.12 : 1.8));
+    return { at: want.focus === show.shown ? aim.copy(p.focus).setY(p.focus.y + p.tall * 0.6) : p.focus, d: want.dive ? near * 0.3 : Math.min(all, near) };
   }
   function moveCamera(f, fa) {
     const { at, d } = goalView();
@@ -210,8 +217,10 @@ export function createIsland(canvas, sites, { still, time }) {
     cam.x += (at.x - cam.x) * f; cam.y += (at.y - cam.y) * f; cam.z += (at.z - cam.z) * f; cam.d += (d - cam.d) * f;
     camera.position.set(cam.x + Math.sin(cam.a) * Math.cos(cam.e) * cam.d, cam.y + Math.sin(cam.e) * cam.d, cam.z + Math.cos(cam.a) * Math.cos(cam.e) * cam.d);
     camera.lookAt(cam.x, cam.y, cam.z);
+    wide += ((want.focus < 0 ? 1 : 0) - wide) * f;
+    if (show.jolt > 0.01) camera.position.y += Math.sin(show.since * 55) * show.jolt * cam.d * 0.006;
     camera.near = Math.max(1, cam.d - 60); camera.far = cam.d + 90;
-    camera.setViewOffset(W, H, -(room.left - room.right) / 2, -(room.top - room.bottom) / 2, W, H);
+    camera.setViewOffset(W, H, -(room.left - room.right) / 2, -(top() - room.bottom) / 2, W, H);
     camera.updateMatrixWorld();
   }
 
@@ -233,6 +242,7 @@ export function createIsland(canvas, sites, { still, time }) {
     if (Math.abs(spin) > 0.0001) { want.a += spin * dt; spin *= Math.exp(-dt * 4); }
     moveCamera(still ? 1 : ease, still ? 1 : 1 - Math.exp(-dt * 14));
     light(still ? 1 : 1 - Math.exp(-dt * 3));
+    show.step(dt, wide, now.night);
     places.forEach((p, i) => {
       p.tick?.(t, dt);
       // The one you point at gives a springy hop.
@@ -240,7 +250,10 @@ export function createIsland(canvas, sites, { still, time }) {
       p.lift += ((target - p.hop) * 190 - p.lift * 15) * Math.min(dt, 0.033);
       p.hop += p.lift * Math.min(dt, 0.033);
       const s = still ? target * 0.05 : p.hop * 0.055;
-      p.holder.scale.set(1 + s * 0.8, 1 + s * 1.5, 1 + s * 0.8);
+      // A raised landmark stands a little larger, and stretches while it's moving fast.
+      const big = 1 + Math.max(0, p.rise) * (0.09 + wide * 0.22), pull = Math.max(-0.12, Math.min(0.16, p.push * 0.012));
+      const across = (1 + s * 0.8) * big * (1 - pull * 0.5);
+      p.holder.scale.set(across, (1 + s * 1.5) * big * (1 + pull), across);
     });
     traffic(t);
   }
@@ -267,6 +280,8 @@ export function createIsland(canvas, sites, { still, time }) {
   light(1);
   places.forEach((p) => { for (let i = 0; i < 140; i++) p.tick?.(t, 0.05); });
 
+  renderer.compile(scene, camera);
+
   return {
     start, stop, resize, refresh,
     jump() { moveCamera(1, 1); },
@@ -274,6 +289,8 @@ export function createIsland(canvas, sites, { still, time }) {
     get drawn() { return drawnOnce; },
     setTime(name) { goal = modes[name]; refresh(); },
     setActive(i) { active = i; refresh(); },
+    // Phones: raise the landmark that belongs to the card on screen (-1 for none).
+    present(i, wait = 0.26) { show.present(i, wait); refresh(); },
     focus(i) { want.focus = i; want.dive = false; refresh(); },
     dive(i) { want.focus = i; want.dive = true; },
     drag(dx, dy) { want.a -= dx * 0.0055; want.e = Math.min(1.15, Math.max(0.3, want.e + dy * 0.004)); spin = 0; refresh(); },

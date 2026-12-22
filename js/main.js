@@ -37,7 +37,7 @@ setTime(root.dataset.time);
 clock.addEventListener("click", () => setTime(TIMES[(TIMES.indexOf(root.dataset.time) + 1) % 3]));
 
 try {
-  const { createIsland } = await import("./island.js");
+  const { createIsland } = await import("./island.js?v=3");
   island = createIsland(canvas, sites, { still, time: root.dataset.time });
   connect();
 } catch (error) {
@@ -74,6 +74,8 @@ function connect() {
       : { left: $("main").offsetWidth + 24, right: 24, top: 40, bottom: 30 };
     measure();
     island.resize({ w, h }, room);
+    if (!phone.matches) lift(-1);
+    else if (active >= 0) lift(active);
   }
 
   island.onFrame = () => {
@@ -83,6 +85,13 @@ function connect() {
       a.style.transform = `translate(${(p.x - sizes[i][0] / 2).toFixed(1)}px, ${(p.y - sizes[i][1] - 6).toFixed(1)}px)`;
     });
   };
+
+  // Phones: whatever the card describes gets thrown up out of the map.
+  function lift(i, wait) {
+    if (!phone.matches) i = -1;
+    island.present(i, wait);
+    if (i >= 0 && !still && navigator.userActivation?.hasBeenActive) setTimeout(() => navigator.vibrate?.(18), 300);
+  }
 
   // Walk through the front door: zoom in, fill the screen with the site's colour, go.
   function enter(i) {
@@ -97,11 +106,11 @@ function connect() {
     root.classList.add("leaving");
     setTimeout(() => { location.href = href; }, 560);
   }
-  addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; root.classList.remove("leaving"); activate(-1); look(-1); island.start(); } });
+  addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; root.classList.remove("leaving"); activate(-1); look(-1); if (phone.matches) show(centred()); island.start(); } });
 
   /* List: pointing at or tabbing to a site moves the camera to it. */
   let back;
-  const show = (i) => { clearTimeout(back); activate(i); look(i); };
+  const show = (i) => { clearTimeout(back); activate(i); look(i); lift(i); };
   const rest = () => { clearTimeout(back); back = setTimeout(() => { if (!leaving) { activate(-1); look(-1); } }, 260); };
   sites.forEach((site, i) => {
     site.link.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !phone.matches) show(i); });
@@ -121,12 +130,16 @@ function connect() {
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const x = list.scrollLeft, end = list.scrollWidth - list.clientWidth, mid = x < 40 ? 0 : x > end - 40 ? innerWidth : innerWidth / 2;
-      let best = 0, dist = Infinity;
-      sites.forEach((s, i) => { const b = s.li.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < dist) { dist = d; best = i; } });
-      if (best !== active) show(best);
+      const i = centred();
+      if (i !== active || !root.classList.contains("close")) show(i);
     });
   }, { passive: true });
+  function centred() {
+    const x = list.scrollLeft, end = list.scrollWidth - list.clientWidth, mid = x < 40 ? 0 : x > end - 40 ? innerWidth : innerWidth / 2;
+    let best = 0, dist = Infinity;
+    sites.forEach((s, i) => { const b = s.li.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    return best;
+  }
 
   /* Canvas: drag to turn, point to name, click to visit. */
   let grab = null;
@@ -152,11 +165,11 @@ function connect() {
     canvas.classList.remove("dragging");
     if (g.moved) { if (!still && e.timeStamp - g.at < 80) island.fling(Math.max(-900, Math.min(900, g.v))); return; }
     const i = island.pick(e.clientX, e.clientY);
-    if (i < 0) { if (phone.matches || e.pointerType !== "mouse") { activate(-1); look(-1); } return; }
+    if (i < 0) { if (phone.matches || e.pointerType !== "mouse") { if (!phone.matches) activate(-1); look(-1); } return; }
     if (e.metaKey || e.ctrlKey) return void window.open(sites[i].link.href, "_blank", "noopener");
     if (e.pointerType === "mouse" && !phone.matches) return enter(i);
     // Touch: the first tap looks closer, the second visits.
-    if (i === active) return enter(i);
+    if (i === active && root.classList.contains("close")) return enter(i);
     show(i);
     tapped = performance.now();
     if (phone.matches) list.scrollTo({ left: sites[i].li.offsetLeft - (innerWidth - sites[i].li.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
@@ -174,5 +187,7 @@ function connect() {
   document.fonts?.ready.then(layout);
   island.start();
   root.classList.add("ready");
+  // The first card is already on screen, so its landmark goes up too, with the whole island in view.
+  if (phone.matches) setTimeout(() => { if (active < 0) { const i = centred(); activate(i); lift(i, 0); } }, still ? 0 : 900);
   if (location.hash === "#debug") window.island = island;
 }

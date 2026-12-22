@@ -2,19 +2,21 @@
 //   top   height of the name label
 //   hit   [width, height, depth] of the clickable box
 //   tick  (t, dt) => void, called every frame for moving parts
-// `at` is where it stands on the island (x, z) and `clear` how much room trees must leave.
+// `at` is where it stands on the island (x, z), `clear` how much room trees must leave, and
+// `plot` the piece of ground that rises with it on phones: [half width, half depth, x, z, corner]
+// (corner 1 is an ellipse, smaller is squarer).
 import * as T from "../vendor/three.min.js";
 import { Kit, person, path, ribbon, random } from "./kit.js";
 
 const TAU = Math.PI * 2;
 
 export const LANDMARKS = {
-  restaurant: { at: [-10.4, 4.4], clear: 4.3, boxes: [[-12.5, -5.4, 4, 9.6]], build: restaurant },
-  airport: { at: [7.5, -7.2], clear: 0, boxes: [[-1, 15.6, -10.2, -3.2], [-4.6, 0, -10, -6.6]], build: airport },
-  noodles: { at: [-0.8, 8.1], clear: 5, build: noodles },
-  mountain: { at: [-11, -6.2], clear: 6.4, build: mountain },
-  lighthouse: { at: [19.6, 11.6], clear: 0, build: lighthouse },
-  stadium: { at: [11.6, 3.4], clear: 5.8, build: stadium },
+  restaurant: { at: [-10.4, 4.4], clear: 4.3, plot: [3.9, 3.6, 0.6, 0.7, 0.6], boxes: [[-12.5, -5.4, 4, 9.6]], build: restaurant },
+  airport: { at: [7.5, -7.2], clear: 0, plot: [7.8, 3.3, 0, 0.9, 0.35], boxes: [[-1, 15.6, -10.2, -3.2], [-4.6, 0, -10, -6.6]], build: airport },
+  noodles: { at: [-0.8, 8.1], clear: 5, plot: [5.2, 3.7, 0, -0.3, 0.9], build: noodles },
+  mountain: { at: [-11, -6.2], clear: 6.4, plot: [7, 5.9, -0.3, 0.1, 1], build: mountain },
+  lighthouse: { at: [19.6, 11.6], clear: 0, plot: [3.5, 3.1, 0, 0, 1], build: lighthouse },
+  stadium: { at: [11.6, 3.4], clear: 5.8, plot: [6.3, 4.7, 0, 0, 1], build: stadium },
 };
 
 // Where houses go for sites that don't have their own model yet.
