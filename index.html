@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alvin’s island</title>
+<meta name="description" content="Every site Alvin has built with Claude, each one a landmark on a small 3D island.">
+<meta name="theme-color" content="#74cfd6">
+<meta property="og:title" content="Alvin’s island">
+<meta property="og:description" content="Every site I've built with Claude, each one a landmark on a small island.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alvinyu20.github.io/home/">
+<meta property="og:image" content="https://alvinyu20.github.io/home/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Light the island for the visitor's own time of day before anything paints.
+  (function () {
+    var h = new Date().getHours();
+    document.documentElement.dataset.time = h >= 7 && h < 16 ? "day" : (h >= 16 && h < 19) || (h >= 5 && h < 7) ? "sunset" : "night";
+  })();
+</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <h1>Alvin’s island</h1>
+    <p>Every site I’ve built with Claude has a landmark here. Pick one to visit it.</p>
+  </header>
+
+  <!--
+    This list is the only place sites are defined. To add one, copy an <li>:
+      data-landmark  which model to build (see LANDMARKS in js/landmarks.js).
+                     Leave it out and the site gets a small house on the next free lot.
+      data-color     the site's own colour, used for its highlight and house.
+      data-ink       text colour that is readable on data-color.
+  -->
+  <ul id="sites">
+    <li data-landmark="restaurant" data-color="#b0252e" data-ink="#ffffff">
+      <a href="https://alvinyu20.github.io/rezscore/">
+        <h2>RezScore</h2>
+        <p>Scores how hard restaurants are to book, and tells you when their tables are released.</p>
+      </a>
+    </li>
+    <li data-landmark="airport" data-color="#ffc20e" data-ink="#1a2330">
+      <a href="https://alvinyu20.github.io/layover-risk/">
+        <h2>Layover Risk</h2>
+        <p>Enter your flights and get the odds of missing each connection, live weather included.</p>
+      </a>
+    </li>
+    <li data-landmark="noodles" data-color="#f0785a" data-ink="#141b2e">
+      <a href="https://alvinyu20.github.io/usa-food-map/">
+        <h2>USA World Food Map</h2>
+        <p>Pick a cuisine and see which parts of the US are likely to do it best.</p>
+      </a>
+    </li>
+    <li data-landmark="mountain" data-color="#c2362b" data-ink="#ffffff">
+      <a href="https://alvinyu20.github.io/hsk-path/">
+        <h2>Shanlu</h2>
+        <p>Learn Chinese a little each day, from HSK 1 to 5, and earn coins for trips across China.</p>
+      </a>
+    </li>
+    <li data-landmark="lighthouse" data-color="#0f7c83" data-ink="#ffffff">
+      <a href="https://alvinyu20.github.io/AlvinRecs/">
+        <h2>Claude Recs for Alvin</h2>
+        <p>Where I should travel and what to play and watch next, predicted from my own ratings.</p>
+      </a>
+    </li>
+    <li data-landmark="stadium" data-color="#1f5a3c" data-ink="#ffffff">
+      <a href="https://alvinyu20.github.io/funtasytootball/">
+        <h2>Funtasy Tootball</h2>
+        <p>My fantasy football league: live standings, title odds, trades, rivalries and all-time records.</p>
+      </a>
+    </li>
+    <li data-landmark="galaxy" data-color="#5b4bc4" data-ink="#ffffff">
+      <a href="https://claude.ai/artifact/8XsZqcWU3B1qsuZ9MHcDda">
+        <h2>Twilight Imperium on BGA</h2>
+        <p>A picture-first guide to playing the space strategy game on Board Game Arena.</p>
+      </a>
+    </li>
+  </ul>
+</main>
+
+<button id="time" type="button"></button>
+<p id="hint">Drag to look around</p>
+<div id="iris" aria-hidden="true"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
