@@ -14,7 +14,8 @@ Alvin's home page: a 3D island where each site he has built is a landmark. Publi
 
 ## Rules
 - Add or remove a site only when Alvin asks. Not every repo belongs on the page.
-- Every site has a one-sentence description of what it's for, short enough for two lines on desktop. Check it against the site itself.
+- Every site has a symbol (inline svg, matching its landmark) and a description of what it does for the reader, starting with a verb and at most three lines on desktop. Check it against the site itself.
+- After changing `style.css` or `js/main.js`, bump their `?v=` in `index.html` so returning visitors don't get a stale copy.
 - The list must fit a 1280x720 window with little or no scrolling, and must work with no WebGL.
 - Respect reduced motion (`still` in the code): no animation, no camera glides.
 - `index.html#debug` exposes `window.island` for tests and screenshots.

@@ -15,7 +15,6 @@ export const LANDMARKS = {
   mountain: { at: [-11, -6.2], clear: 6.4, build: mountain },
   lighthouse: { at: [19.6, 11.6], clear: 0, build: lighthouse },
   stadium: { at: [11.6, 3.4], clear: 5.8, build: stadium },
-  galaxy: { at: [-13.4, 15.8], clear: 0, build: galaxy },
 };
 
 // Where houses go for sites that don't have their own model yet.
@@ -287,33 +286,6 @@ function stadium() {
     const beat = t / 2.6, way = Math.floor(beat) % 2 ? -1 : 1, u = Math.min(1, (beat % 1) * 1.3);
     ball.position.set((-2.3 + 4.6 * u) * way, 0.35 + Math.sin(u * Math.PI) * 3.6, Math.sin(Math.floor(beat) * 2.1) * 0.35);
     ball.rotation.z = u < 1 ? -u * TAU * 2 * way : 0;
-  } };
-}
-
-/* Twilight Imperium: a patch of hex-tile galaxy that has drifted in from the board. */
-function galaxy() {
-  const k = new Kit(), r = random(21), size = 1.52, tiles = [[0, 0]];
-  for (let i = 0; i < 6; i++) tiles.push([Math.cos(i / 6 * TAU + Math.PI / 6) * size * 1.78, Math.sin(i / 6 * TAU + Math.PI / 6) * size * 1.78]);
-  const planets = ["#f5c451", "#e4572e", "#4fb3d9", "#7bc47f", "#b48be0", "#f2a0b5", "#58c2b0"];
-  tiles.forEach(([x, z], i) => {
-    k.tube(size, size * 0.94, 0.36, "#3c3590", { at: [x, 0, z], sides: 6 }).tube(size * 0.9, size * 0.9, 0.04, "#17173f", { at: [x, 0.19, z], sides: 6 });
-    for (let j = 0; j < 7; j++) { const a = r() * TAU, d = Math.sqrt(r()) * 1.05; k.ball(0.028 + r() * 0.025, "#fdf6d8", { at: [x + Math.cos(a) * d, 0.23, z + Math.sin(a) * d], mat: "lamp" }); }
-    const big = i === 0 ? 0.78 : 0.36 + r() * 0.2, y = i === 0 ? 1.25 : 0.75;
-    k.ball(big, planets[i], { at: [x, y, z] });
-    if (i === 0 || i === 4) k.ring(big * 1.5, big * 0.09, "#ffe7b0", { at: [x, y, z], turn: [Math.PI / 2 - 0.35, 0.25, 0] });
-  });
-  const group = k.build(), s = new Kit();
-  s.add(new T.ConeGeometry(0.2, 1.1, 8), "#eef0ff", { turn: [Math.PI / 2, 0, 0] });
-  s.add(new T.ConeGeometry(0.62, 0.7, 3), "#7f73e6", { at: [0, 0, -0.22], turn: [Math.PI / 2, 0, 0], size: [1, 1, 0.16] });
-  for (const x of [-0.22, 0.22]) s.ball(0.09, "#7ff0ff", { at: [x, 0, -0.58], mat: "lamp" });
-  const ships = [0, 1, 2].map(() => { const c = s.build(); group.add(c); return c; });
-  return { group, top: 3.6, hit: [8, 2.6, 8], base: 0.1, tick: (t) => {
-    group.position.y = 0.05 + Math.sin(t * 0.9) * 0.1;
-    ships.forEach((ship, i) => {
-      const a = t * 0.42 - i * 0.36, d = 2.75 + i * 0.2;
-      ship.position.set(Math.cos(a) * d, 1.75 + Math.sin(t * 1.3 + i) * 0.12 - i * 0.1, Math.sin(a) * d);
-      ship.rotation.set(0, -a, 0.35, "YXZ");
-    });
   } };
 }
 

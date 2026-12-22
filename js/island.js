@@ -79,7 +79,7 @@ export function createIsland(canvas, sites, { still, time }) {
   sites.forEach((site, i) => {
     const plan = LANDMARKS[site.landmark], at = plan ? plan.at : lots.shift() || [0, -1];
     const made = plan ? plan.build() : house(site.color), holder = new T.Group();
-    holder.position.set(at[0], plan?.at === LANDMARKS.lighthouse.at || plan?.at === LANDMARKS.galaxy.at ? SEA + 0.35 : 0, at[1]);
+    holder.position.set(at[0], plan?.at === LANDMARKS.lighthouse.at ? SEA + 0.35 : 0, at[1]);
     holder.add(made.group);
     scene.add(holder);
     const hit = new T.Mesh(new T.BoxGeometry(...made.hit));
@@ -123,11 +123,10 @@ export function createIsland(canvas, sites, { still, time }) {
   scene.add(land.build());
 
   // The busiest places light up their surroundings after dark.
-  const lanterns = [["restaurant", 0.4, 3.4, 4, 60], ["noodles", 0, 4.6, 1.6, 95], ["stadium", 0, 5.4, 0, 120], ["airport", 1.5, 3.4, 1.4, 60], ["galaxy", 0, 4, 1, 60]]
+  const lanterns = [["restaurant", 0.4, 3.4, 4, 60], ["noodles", 0, 4.6, 1.6, 95], ["stadium", 0, 5.4, 0, 120], ["airport", 1.5, 3.4, 1.4, 60]]
     .filter(([name]) => sites.some((s) => s.landmark === name)).map(([name, x, y, z, power]) => {
       const l = new T.PointLight("#ffc582", 0, 15, 1.7);
       if (name === "stadium") l.color.set("#f4f7e4");
-      if (name === "galaxy") l.color.set("#cfc6ff");
       l.position.set(LANDMARKS[name].at[0] + x, y, LANDMARKS[name].at[1] + z);
       l.userData.power = power;
       scene.add(l);
@@ -190,7 +189,7 @@ export function createIsland(canvas, sites, { still, time }) {
   }
 
   /* Camera: turns with a drag, moves in on whichever place has focus. */
-  const HOME = new T.Vector3(0.6, 0.6, 1.8);
+  const HOME = new T.Vector3(1.4, 0.6, 1.2);
   const cam = { a: 0.42, e: 0.62, d: 100, x: HOME.x, y: HOME.y, z: HOME.z, ox: 0, oy: 0 };
   const want = { a: 0.42, e: 0.62, focus: -1, dive: false };
   let W = 1, H = 1, room = { left: 0, top: 0, right: 0, bottom: 0 }, spin = 0;
@@ -200,7 +199,7 @@ export function createIsland(canvas, sites, { still, time }) {
   };
   function goalView() {
     const p = places[want.focus], narrow = W < 721 || (W <= 1000 && H > W);
-    const all = fit(narrow ? 47 : 53, narrow ? 27 : 37);
+    const all = fit(narrow ? 45 : 49, narrow ? 27 : 35);
     if (!p) return { at: HOME, d: all };
     const near = fit(p.reach * (narrow ? 1.75 : 2.3), p.reach * (narrow ? 1.35 : 1.8));
     return { at: p.focus, d: want.dive ? near * 0.3 : Math.min(all, near) };

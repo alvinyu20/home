@@ -3,7 +3,7 @@
 
 /* The page background is the sea, so the island floats on the page itself.
    js/island.js holds the matching light colours for each time of day. */
-:root { --sea: #74cfd6; --ink: #0d2f4a; --soft: #1c4660; --paper: #ffffff; --paper-ink: #0d2f4a; --paper-soft: #41586a; --panel: 440px; color-scheme: light; }
+:root { --sea: #74cfd6; --ink: #0d2f4a; --soft: #1c4660; --paper: #ffffff; --paper-ink: #0d2f4a; --paper-soft: #41586a; --panel: 470px; color-scheme: light; }
 :root[data-time="sunset"] { --sea: #f3a183; --ink: #3a1238; --soft: #552348; }
 :root[data-time="night"] { --sea: #16254f; --ink: #f4f1ff; --soft: #bcc6ea; color-scheme: dark; }
 
@@ -26,9 +26,14 @@ h1 { font: 400 clamp(42px, 7vh, 62px)/.95 "Bagel Fat One", Onest, sans-serif; le
 header p { margin-top: 8px; font-size: 17px; color: var(--soft); max-width: 23em; }
 
 #sites { list-style: none; margin-top: clamp(4px, 1.6vh, 20px); padding: 0 14px 12px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent; }
-#sites a { display: block; padding: clamp(5px, 1vh, 11px) 14px; border-radius: 12px; color: inherit; text-decoration: none; }
+#sites a { display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; align-items: start; padding: clamp(6px, 1.15vh, 12px) 14px; border-radius: 12px; color: inherit; text-decoration: none; }
 #sites a:focus-visible { outline-offset: -3px; }
 #sites h2 { font: 400 22px/1.12 "Bagel Fat One", Onest, sans-serif; letter-spacing: -.005em; }
+/* The symbol sits in a tile of the site's own colour; the tile flips when the row is lit. */
+#sites svg { grid-row: 1 / span 2; width: 46px; height: 46px; margin-top: 2px; padding: 9px; border-radius: 12px; background: var(--c); color: var(--on); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#sites .cut { stroke: var(--c); }
+#sites li.on svg { background: var(--on); color: var(--c); }
+#sites li.on .cut { stroke: var(--on); }
 #sites p { margin-top: 2px; font-size: 15px; line-height: 1.38; color: var(--soft); }
 #sites li.on a { background: var(--c); color: var(--on); }
 #sites li.on p { color: inherit; }
@@ -53,7 +58,7 @@ header p { margin-top: 8px; font-size: 17px; color: var(--soft); max-width: 23em
 #iris { position: fixed; inset: 0; background: var(--c, var(--sea)); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); pointer-events: none; }
 .leaving #iris { clip-path: circle(150vmax at var(--x) var(--y)); transition: clip-path .5s .12s cubic-bezier(.7, 0, .9, .5); }
 
-@media (max-width: 1000px) and (min-width: 721px) { :root { --panel: 370px; } }
+@media (max-width: 1000px) and (min-width: 721px) { :root { --panel: 390px; } }
 
 /* Phones and upright tablets: the island on top, one swipeable card per site below. Swiping moves the camera. */
 @media (max-width: 720px), (max-width: 1000px) and (orientation: portrait) {
@@ -67,10 +72,12 @@ header p { margin-top: 8px; font-size: 17px; color: var(--soft); max-width: 23em
   #sites { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; margin: 0; padding: 6px 20px calc(18px + env(safe-area-inset-bottom)); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
   #sites::-webkit-scrollbar { display: none; }
   #sites li { flex: 0 0 min(86%, 350px); scroll-snap-align: center; display: flex; }
-  #sites a, #sites li.on a { display: flex; flex-direction: column; width: 100%; padding: 16px 18px 16px; border-radius: 18px; background: var(--paper); color: var(--paper-ink); }
-  #sites h2 { font-size: 21px; }
-  #sites p, #sites li.on p { margin: 4px 0 14px; font-size: 16px; color: var(--paper-soft); }
-  #sites .go { display: block; margin-top: auto; padding: 11px 14px 12px; border-radius: 10px; background: var(--c); color: var(--on); font-weight: 600; text-align: center; }
+  #sites a, #sites li.on a { grid-template-columns: 40px 1fr; grid-template-rows: auto 1fr auto; column-gap: 12px; width: 100%; padding: 16px 18px 16px; border-radius: 18px; background: var(--paper); color: var(--paper-ink); }
+  #sites svg, #sites li.on svg { grid-row: 1; width: 40px; height: 40px; margin: 0; padding: 8px; background: var(--c); color: var(--on); }
+  #sites li.on .cut { stroke: var(--c); }
+  #sites h2 { align-self: center; font-size: 22px; }
+  #sites p, #sites li.on p { grid-column: 1 / -1; margin: 9px 0 14px; font-size: 16px; color: var(--paper-soft); }
+  #sites .go { display: block; grid-column: 1 / -1; padding: 11px 14px 12px; border-radius: 10px; background: var(--c); color: var(--on); font-weight: 600; text-align: center; }
   #labels, #hint { display: none; }
 }
 

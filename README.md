@@ -10,7 +10,7 @@ The home page for every site I've built with Claude. Each site is a landmark on 
 
 ## Add a site
 
-Copy an `<li>` in `index.html` and change the link, name, one-sentence description and colours. Leave out `data-landmark` and it gets a small house on the next free lot. To give it its own building, add a builder to `js/landmarks.js`.
+Copy an `<li>` in `index.html` and change the link, symbol, name, short description and colours. Leave out `data-landmark` and it gets a small house on the next free lot. To give it its own building, add a builder to `js/landmarks.js`.
 
 ## Run it locally
 

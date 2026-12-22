@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script>
   // Light the island for the visitor's own time of day before anything paints.
   (function () {
@@ -39,48 +39,49 @@
                      Leave it out and the site gets a small house on the next free lot.
       data-color     the site's own colour, used for its highlight and house.
       data-ink       text colour that is readable on data-color.
+    The svg is the site's symbol: 24x24, drawn in currentColor, matching its landmark.
   -->
   <ul id="sites">
     <li data-landmark="restaurant" data-color="#b0252e" data-ink="#ffffff">
       <a href="https://alvinyu20.github.io/rezscore/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v5.5M4 3v4a3 3 0 0 0 6 0V3M7 10v11"/><path d="M17 21v-7h-2.5V8c0-3 1-5 2.5-5z" fill="currentColor"/></svg>
         <h2>RezScore</h2>
-        <p>Scores how hard restaurants are to book, and tells you when their tables are released.</p>
+        <p>Rates Seattle restaurants 1 to 10 by how fast they book up, and tells you when to book.</p>
       </a>
     </li>
     <li data-landmark="airport" data-color="#ffc20e" data-ink="#1a2330">
       <a href="https://alvinyu20.github.io/layover-risk/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-7.5-4.7V4a1.5 1.5 0 0 0-3 0v4.8L3 13.5v2l7.5-2.3v4.6L8.3 19.4V21l3.7-1 3.7 1v-1.6l-2.2-1.6v-4.6z" fill="currentColor" stroke="none"/></svg>
         <h2>Layover Risk</h2>
-        <p>Enter your flights and get the odds of missing each connection, live weather included.</p>
+        <p>Gives you the odds of missing a connection, from 25 million real flights, live weather and how fast you change planes.</p>
       </a>
     </li>
     <li data-landmark="noodles" data-color="#f0785a" data-ink="#141b2e">
       <a href="https://alvinyu20.github.io/usa-food-map/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-5 7.5V21H8v-1.5A9 9 0 0 1 3 12z" fill="currentColor"/><path d="M9 9 19.5 2.5M12.5 9 21 5.5M6 9V6.5"/></svg>
         <h2>USA World Food Map</h2>
-        <p>Pick a cuisine and see which parts of the US are likely to do it best.</p>
+        <p>Finds where in the US a cuisine is likely at its best, based on who lives and cooks there.</p>
       </a>
     </li>
     <li data-landmark="mountain" data-color="#c2362b" data-ink="#ffffff">
       <a href="https://alvinyu20.github.io/hsk-path/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5V20h16v-8.5M12 3.5V20" stroke-width="3"/></svg>
         <h2>Shanlu</h2>
-        <p>Learn Chinese a little each day, from HSK 1 to 5, and earn coins for trips across China.</p>
+        <p>Teaches Chinese from scratch up to HSK 5 with daily words, grammar and speaking. Studying earns virtual trips across China.</p>
       </a>
     </li>
     <li data-landmark="lighthouse" data-color="#0f7c83" data-ink="#ffffff">
       <a href="https://alvinyu20.github.io/AlvinRecs/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 9h4.8L16 21H8z" fill="currentColor"/><path d="M9.5 9V6L12 3.5 14.5 6v3M6.5 5.5 3 4M6.5 8 3 9.5M17.5 5.5 21 4M17.5 8l3.5 1.5"/></svg>
         <h2>Claude Recs for Alvin</h2>
-        <p>Where I should travel and what to play and watch next, predicted from my own ratings.</p>
+        <p>Predicts what I’ll love next, from cities to games, movies and TV, based on my own ratings.</p>
       </a>
     </li>
     <li data-landmark="stadium" data-color="#1f5a3c" data-ink="#ffffff">
       <a href="https://alvinyu20.github.io/funtasytootball/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><path d="M1.5 12C5 5.5 19 5.5 22.5 12 19 18.5 5 18.5 1.5 12z" fill="currentColor"/><path d="M8 12h8M10 10.3v3.4M12 10.3v3.4M14 10.3v3.4" class="cut" stroke-width="1.5"/></g></svg>
         <h2>Funtasy Tootball</h2>
-        <p>My fantasy football league: live standings, title odds, trades, rivalries and all-time records.</p>
-      </a>
-    </li>
-    <li data-landmark="galaxy" data-color="#5b4bc4" data-ink="#ffffff">
-      <a href="https://claude.ai/artifact/8XsZqcWU3B1qsuZ9MHcDda">
-        <h2>Twilight Imperium on BGA</h2>
-        <p>A picture-first guide to playing the space strategy game on Board Game Arena.</p>
+        <p>Tracks my fantasy football league: live standings, title odds, trades and rivalries, with records back to 2015.</p>
       </a>
     </li>
   </ul>
@@ -90,6 +91,6 @@
 <p id="hint">Drag to look around</p>
 <div id="iris" aria-hidden="true"></div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>
