@@ -14,6 +14,7 @@ Alvin's home page: a 3D island where each site he has built is a landmark. Publi
 | `vendor/three.min.js` | three.js 0.188 plus `RoundedBoxGeometry` and `mergeGeometries`, bundled with esbuild. |
 
 ## Rules
+- Keep the empty `.nojekyll` file. It tells GitHub Pages to publish these files as they are, with no Jekyll build. That build needs GitHub Actions, which stopped working for this account on 2026-12-22, so without the file pushes may not publish. No run shows in the Actions tab: check the live site instead.
 - Add or remove a site only when Alvin asks. Not every repo belongs on the page.
 - Every site has a symbol (inline svg, matching its landmark) and a description of what it does for the reader, starting with a verb and at most three lines on desktop. Check it against the site itself.
 - After changing a css or js file, bump its `?v=` everywhere it is loaded, so returning visitors don't get a stale mix. `kit.js` holds shared materials: every import of it must use the same address, and the same goes for `landmarks.js`.
